@@ -103,6 +103,10 @@ request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/social\/mall\/follow\
 # 首页 URL 中含 scene=homegoods_dy_tpl → 不匹配 → 放行；其它场景 → 命中拒绝。
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/cells\/hub\/v3\?(?:(?!scene=homegoods_dy_tpl).)*$/i then reject_dict(200)
 
+# REA/175：个人中心/首页预取通道（pdd-fe-performance-group，实测参数 personal=1&len=100），
+# 未覆盖时推荐模块配置可经此预取；prefetch 仅加速用途，全拒不影响功能。
+request if ${url} ~= /^https:\/\/m\.pinduoduo\.net\/proxy\/api\/api\/pdd-fe-performance-group\/app-prefetch\?/i then reject_dict(200)
+
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/leporis\/notification\/clear_tab_red_dot\?/i then reject_dict(200)
 
 # ===== 响应改写（删除营销/推荐字段）=====
