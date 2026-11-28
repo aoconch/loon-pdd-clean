@@ -81,6 +81,11 @@ request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/caterham\/v2\/query\/
 request if ${url} ~= /^https:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash\?/i then reject_dict(200)
 # 社交/关注推荐与通知营销
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/social\/mall\/follow\/hot\/recommend\?/i then reject_dict(200)
+# cells/hub/v3 = 8.33.0 商品池统一供给（首页已实证 goods_list）。负向断言：
+# 只放行首页 scene=homegoods_dy_tpl，聊天/个人中心等其它场景的取数一律拒绝。
+# 首页 URL 中含 scene=homegoods_dy_tpl → 不匹配 → 放行；其它场景 → 命中拒绝。
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/cells\/hub\/v3\?(?:(?!scene=homegoods_dy_tpl).)*$/i then reject_dict(200)
+
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/leporis\/notification\/clear_tab_red_dot\?/i then reject_dict(200)
 
 # ===== 响应改写（删除营销/推荐字段）=====
