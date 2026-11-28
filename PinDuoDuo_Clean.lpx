@@ -1,5 +1,5 @@
 #!name = 拼多多精简版
-#!desc = 过滤拼多多广告与推荐流（合并 loonlab/RuCu6/kelee 三方插件 + 8.33.0 实测补充端点）
+#!desc = 过滤拼多多广告与推荐流（合并 loonlab/RuCu6/kelee 三方插件 + 8.33.0 实测补充端点；v6 编号变体家族规则免疫轮换）
 #!openUrl = https://apps.apple.com/app/id1044283059
 #!author = aoconch[合并自 sooyaaabo/RuCu6/ishowshu/kelee 上游]
 #!tag = 去广告
@@ -8,7 +8,7 @@
 #!loon_version = 3.5.3(1014)
 #!homepage = https://github.com/aoconch/loon-pdd-clean
 #!icon = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/PinDuoDuo.png
-#!date = 2026-11-28 18:30
+#!date = 2026-11-28 21:45
 
 # 合并来源：
 # 2026-11-02  https://loonlab.103516.xyz/Plugin/PinDuoDuo.lpx   （已含 kelee 旧版合并）
@@ -38,24 +38,20 @@ DOMAIN, meta.pinduoduo.com, REJECT
 
 # 推荐流/内容列表供给（LoonKit 实测：promotion-1/2/3 为推荐网关透明直连路径，
 # cdl-2 为漏网 CDN 变体，cfg-1/ccdn-1 为重装首启 5 栏布局来源）
-DOMAIN, promotion-1.pddpic.com, REJECT
-DOMAIN, promotion-2.pddpic.com, REJECT
-DOMAIN, promotion-3.pddpic.com, REJECT
-DOMAIN, cdl-1.pddpic.com, REJECT
-DOMAIN, cdl-2.pddpic.com, REJECT
-DOMAIN, cdl-p2.pddpic.com, REJECT
-DOMAIN, cd-1.pddpic.com, REJECT
-# REA/173：编号递增变体轮换（cfg-1→cfg-2、ccdn-1→ccdn-2 实测）。
-# 注意 DOMAIN-KEYWORD 是连续子串匹配，"cfg-.pddpic.com" 匹配不了 "cfg-2.pddpic.com"，
-# 必须逐条枚举编号（覆盖到 4，新编号出现再追加）
-DOMAIN, cfg-1.pddpic.com, REJECT
-DOMAIN, cfg-2.pddpic.com, REJECT
-DOMAIN, cfg-3.pddpic.com, REJECT
-DOMAIN, cfg-4.pddpic.com, REJECT
-DOMAIN, ccdn-1.pddpic.com, REJECT
-DOMAIN, ccdn-2.pddpic.com, REJECT
-DOMAIN, ccdn-3.pddpic.com, REJECT
-DOMAIN, ccdn-4.pddpic.com, REJECT
+#
+# REA/175 结构性升级（v6）：编号变体不再逐个枚举。
+# PDD 客户端会轮换编号子域名（cfg-1→cfg-2、ccdn-1→ccdn-2 实测），
+# DOMAIN-KEYWORD 是连续子串匹配无法跨编号（"cfg-.pddpic.com" 匹配不了 "cfg-2.pddpic.com"），
+# 但关键字只写编号前缀（"cfg-"）即可命中任意编号。
+# 再用 AND + DOMAIN-SUFFIX 把作用域锁死在 *.pddpic.com，误伤为零：
+#   - 命中：cfg-2/cfg-5/ccdn-9/promotion-4/cdl-3（任意现存与未来编号变体）
+#   - 放行：promotion.pddpic.com、cfg.pddpic.com（无编号，实测正常会场/配置）
+#           img-N/commimg-N/funimg/videoN-M/pfile-N 等全部内容 CDN
+AND, ((DOMAIN-KEYWORD, cfg-), (DOMAIN-SUFFIX, pddpic.com)), REJECT
+AND, ((DOMAIN-KEYWORD, ccdn-), (DOMAIN-SUFFIX, pddpic.com)), REJECT
+AND, ((DOMAIN-KEYWORD, promotion-), (DOMAIN-SUFFIX, pddpic.com)), REJECT
+AND, ((DOMAIN-KEYWORD, cdl-), (DOMAIN-SUFFIX, pddpic.com)), REJECT
+AND, ((DOMAIN-KEYWORD, cd-), (DOMAIN-SUFFIX, pddpic.com)), REJECT
 
 # 无 SNI 裸 IP 通道（REA/170：8.33.0 首启初始化改走 App 内置 IP 池的透明 TLS，
 # 域名规则全部触达不了）。no-resolve 语义保证只命中纯 IP 连接——
