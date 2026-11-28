@@ -45,10 +45,17 @@ DOMAIN, cdl-1.pddpic.com, REJECT
 DOMAIN, cdl-2.pddpic.com, REJECT
 DOMAIN, cdl-p2.pddpic.com, REJECT
 DOMAIN, cd-1.pddpic.com, REJECT
-# REA/173：8.33.0 轮换出 cfg-2/ccdn-2 变体（DOMAIN 单条挡不住编号递增），
-# 改用 KEYWORD 族规则一网打尽全部编号变体
-DOMAIN-KEYWORD, cfg-.pddpic.com, REJECT
-DOMAIN-KEYWORD, ccdn-.pddpic.com, REJECT
+# REA/173：编号递增变体轮换（cfg-1→cfg-2、ccdn-1→ccdn-2 实测）。
+# 注意 DOMAIN-KEYWORD 是连续子串匹配，"cfg-.pddpic.com" 匹配不了 "cfg-2.pddpic.com"，
+# 必须逐条枚举编号（覆盖到 4，新编号出现再追加）
+DOMAIN, cfg-1.pddpic.com, REJECT
+DOMAIN, cfg-2.pddpic.com, REJECT
+DOMAIN, cfg-3.pddpic.com, REJECT
+DOMAIN, cfg-4.pddpic.com, REJECT
+DOMAIN, ccdn-1.pddpic.com, REJECT
+DOMAIN, ccdn-2.pddpic.com, REJECT
+DOMAIN, ccdn-3.pddpic.com, REJECT
+DOMAIN, ccdn-4.pddpic.com, REJECT
 
 # 无 SNI 裸 IP 通道（REA/170：8.33.0 首启初始化改走 App 内置 IP 池的透明 TLS，
 # 域名规则全部触达不了）。no-resolve 语义保证只命中纯 IP 连接——
